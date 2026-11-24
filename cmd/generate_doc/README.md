@@ -17,6 +17,10 @@ Generate docs for all classes with the given interface: `./generate_doc -i LIGHT
 
 Generate docs for all classes: `./generate_doc -a -d <docs_path>`
 
+`-a` also regenerates the command-line options in `user-reference/tools/moonray.md` and `moonray-gui.md` (the block
+between the `GENERATED COMMAND-LINE OPTIONS` markers) by running `moonray -help` and `moonray_gui -help`.
+To regenerate only the options: `./generate_doc -o -d <docs_path>`
+
 Documentation for template format: [jinja](https://jinja.palletsprojects.com/en/3.1.x/templates/)
 
 
