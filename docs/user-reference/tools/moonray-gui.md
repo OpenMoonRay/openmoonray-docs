@@ -24,9 +24,147 @@ Most of the [command-line options](../moonray/#command-line-options) are the sam
 
 Use the _-h_ flag to display the full list of command-line options.
 
+<!-- BEGIN GENERATED COMMAND-LINE OPTIONS (generate_doc) -->
 ```bash
 $ moonray_gui -h
+Usage: moonray_gui [options]
+Options:
+    -apply_crt
+        Apply color render transform.
+        The default LUT is used if no override is specified.
+
+    -athena_tags "TAG1=VALUE1 TAG2=VALUE2 ... TAGN=VALUEN"
+        Provided string will be sent to Athena Log Server and can be used
+        to access stats on this render. Intended to be used for storing
+        user-specific data of interest such as RATS tests, testmaps, etc.
+        TAG and VALUES are entirely up to the user.
+
+    -attr_bind "object" "attribute name" "bound object name"
+        Override the binding on an attribute of a specific SceneObject.
+
+    -attr_set "object" "attribute name" "value"
+        Override the value of an attribute on a specific SceneObject.
+
+    -auto_affinity on|off
+        Set Auto affinity control mode. Default is on.
+        This automatically sets CPU and Memory affinity based
+        on the user-specified thread total.
+
+    -camera camera
+        Camera to render from.
+
+    -cpu_affinity cpuIdDef
+        Set CPU affinity definition.
+        cpuIdDef example : 0,1,2     => 0 1 2
+                           0-2,4,6-9 => 0,1,2,4,6,7,8,9
+                           -1        => disable CPU affinity
+                           all       => use all CPUs of the host
+
+    -debug_console <port>
+        Activate debug console port for telnet connection.
+        (port=0 : auto search available port by kernel.
+        Result port shows as stderr message of moonray_gui)
+
+    -debug
+        Enable debug level logging on stdout.
+
+    -debug_pixel x y
+        Only render this one pixel for debugging. Overrides viewport.
+
+    -deltas file.rdl{a|b}
+        Updates to apply to RDL scene data. May appear more than once.
+        Applies deltas from a particular file whenever it changes.
+
+    -dso_path dso/path
+        Prepend to search path for RDL DSOs.
+
+    -exec_mode mode
+        Choose a specific mode of execution. Valid options are:
+        scalar - run in scalar mode.
+        vector - run vectorized even if some features are unsupported.
+        xpu    - run in xpu mode.
+        auto   - (default) attempt to run xpu mode, then fallback
+                 to vector mode, then fallback to scalar if some
+                 features are unsupported.
+
+    -fast_geometry_update
+        Turn on supporting fast geometry update for animation.
+
+    -free_cam
+        Use a WASD FPS style camera when in interactive mode
+        (defaults to orbit camera).
+
+    -help
+        Print this message.
+
+    -info
+        Enable verbose progress and statistics logging on stdout.
+
+    -in scene.rdl{a|b}
+        Input RDL scene data. May appear more than once.
+        Processes multiple files in order.
+        Reapplies all files whenever any one changes.
+
+    -layer layer
+        Layer to render from.
+
+    -mem_affinity on|off
+        Set Memory affinity control. Default is off.
+
+    -no_tile_progress
+        Turn off the diagnostic tile outlines rendered
+        on top of the image when in gui mode.
+
+    -out scene.exr
+        Output image name and type.
+
+    -override_lut <path>
+        Path to a binary file containing a 64*64*64*RGBfloat
+        OpenGL compatible volume texture.
+
+    -print_bsdf x y
+        Enables printing the BSDF configuration for each material during
+        render. Only render this one pixel for debugging. Overrides viewport.
+
+    -rdla_set "var name" "expression"
+        Sets a global variable in the Lua interpreter
+        before any RDLA is executed.
+
+    -res 1.0
+        Resolution divisor for frame dimensions.
+
+    -resumable_output
+        Make aov output as resumable for resume render.
+
+    -resume_render
+        Activate both of resume render and checkpoint render.
+
+    -scene_var "name" "value"
+        Override a specific scene variable.
+
+    -size 1920 1080
+        Canonical image width and height (in pixels).
+
+    -socket_affinity socketIdDef
+        Set Socket affinity definition. "all" uses all Sockets
+        socketIdDef example : 0          => 0
+                              0,1 or 0-1 => 0 1
+                              all        => use all Sockets of the hosts.
+
+    -snap_path <path>
+        Specify a file path for render snapshots.
+
+    -stats filename.csv
+        Enable logging of statistics to a formatted file.
+
+    -sub_viewport l b r t
+    -sub_vp l b r t
+        Clamp viewport render region.
+
+    -threads n
+        Number of threads to use (all by default).
 ```
+<!-- END GENERATED COMMAND-LINE OPTIONS -->
 
 One key difference with **moonray_gui** is that the input [RDL2](../../../getting-started/about/rdl-scene-format/) files are automatically
 "watched" for changes, and the render updates/restarts to reflect any changes to any of the input files.

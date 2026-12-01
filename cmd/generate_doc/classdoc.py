@@ -2,9 +2,16 @@ import argparse
 import os.path
 from collections import OrderedDict
 import re
-import scene_rdl2
-from jinja2 import Environment, FileSystemLoader
+import subprocess
 from math import log10, floor
+
+# Only needed for class generation; --options works without them.
+try:
+    import scene_rdl2
+    from jinja2 import Environment, FileSystemLoader
+    _import_error = None
+except ImportError as e:
+    _import_error = e
 
 hex_re              = re.compile('0[xX][0-9a-fA-F]+')
 
@@ -165,6 +172,45 @@ class Attr(object):
             v.append((self.rdlAttr.getEnumDescription(k),k))
         return v
 
+# (docs-relative page, program to run with -help)
+OPTION_PAGES = [
+    (os.path.join('user-reference', 'tools', 'moonray.md'),     'moonray'),
+    (os.path.join('user-reference', 'tools', 'moonray-gui.md'), 'moonray_gui'),
+]
+
+OPTIONS_BEGIN = '<!-- BEGIN GENERATED COMMAND-LINE OPTIONS (generate_doc) -->'
+OPTIONS_END   = '<!-- END GENERATED COMMAND-LINE OPTIONS -->'
+
+def get_usage(program):
+    """ returns the output of `program -help` (printed to stderr by RaasApplication)"""
+    try:
+        r = subprocess.run([program, '-help'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           universal_newlines=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as e:
+        print("Warning: could not run '{} -help': {}".format(program, e))
+        return None
+    return r.stdout.strip('\n') + '\n'
+
+def update_option_docs(docs_dir):
+    """ rewrites the generated command-line options block in the moonray and
+        moonray_gui pages"""
+    for page, program in OPTION_PAGES:
+        usage = get_usage(program)
+        if usage is None: continue
+        path = os.path.join(docs_dir, page)
+        with open(path) as f:
+            text = f.read()
+        begin = text.find(OPTIONS_BEGIN)
+        end = text.find(OPTIONS_END)
+        if begin < 0 or end < begin:
+            print("Warning: option markers not found in {}, skipping".format(path))
+            continue
+        block = "{}\n```bash\n$ {} -h\n{}```\n{}".format(OPTIONS_BEGIN, program, usage, OPTIONS_END)
+        text = text[:begin] + block + text[end + len(OPTIONS_END):]
+        with open(path, 'w') as f:
+            f.write(text)
+        print("Wrote {}".format(path))
+
 def parse_args():
     parser = argparse.ArgumentParser(description="Generate Moonray class documentation from templates")
 
@@ -179,7 +225,9 @@ def parse_args():
     parser.add_argument('-d','--dir',
                         help='Specify output directory. This should likely be the "docs" folder in your documentation repo')
     parser.add_argument('-a','--all', action='store_true',
-                        help='Generate all classes')
+                        help='Generate all classes, and the moonray/moonray_gui command-line options')
+    parser.add_argument('-o','--options', action='store_true',
+                        help='Only generate the moonray/moonray_gui command-line options pages')
 
     return parser.parse_args()
 
@@ -213,9 +261,21 @@ def generate(cls,template,dir=None):
     print("Wrote {}".format(output))
 
 def main():
+    args = parse_args()
+
+    if not args.dir:
+        print("Specify the docs directory with -d.")
+        return
+
+    if args.options:
+        update_option_docs(args.dir)
+        return
+
+    if _import_error:
+        raise _import_error
+
     env = Environment(loader=FileSystemLoader("."))
     env.filters['replace_mem_address'] = replace_mem_address
-    args = parse_args()
     template = env.get_template(args.template)
     context = scene_rdl2.SceneContext()
     context.setProxyModeEnabled(True)
@@ -232,6 +292,7 @@ def main():
             obj = context.createSceneObject(clsname,clsname+"_obj")
             scncls = ScnClass(cls,obj)
             generate(scncls,template,args.dir)
+        update_option_docs(args.dir)
 
     elif args.interface:
         try:
